@@ -1,3 +1,4 @@
+import { notifyReception } from '../../../lib/notify-reception';
 import { NextResponse } from 'next/server';
 import { google } from 'googleapis';
 
@@ -59,6 +60,7 @@ export async function POST(request: Request) {
       },
     });
 
+    await notifyReception('contact');
     return NextResponse.json({ success: true });
   } catch (err) {
     console.error('Contact API error:', err);
