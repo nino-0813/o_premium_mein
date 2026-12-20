@@ -9,7 +9,7 @@ function doPost(event) {
     throw new Error('Unauthorized');
   }
 
-  const labels = { sample: 'サンプル請求', contact: 'お問い合わせ' };
+  const labels = { sample: 'サンプル請求', contact: 'お問い合わせ', purchase: '注文' };
   if (!Object.prototype.hasOwnProperty.call(labels, request.kind)) {
     throw new Error('Invalid request');
   }

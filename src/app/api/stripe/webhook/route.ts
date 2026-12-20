@@ -2,11 +2,13 @@ import { NextResponse } from 'next/server';
 import Stripe from 'stripe';
 import { google } from 'googleapis';
 import { getStripeServer } from '@/src/lib/stripe';
+import { notifyReception } from '@/src/lib/notify-reception';
 import { PURCHASE_HEADER, PURCHASE_LAST_COLUMN, buildPurchaseRow } from '@/src/lib/purchase-row';
 
 export const runtime = 'nodejs';
 
-async function appendPurchaseRow(session: Stripe.Checkout.Session) {
+// 新しく書き込んだときだけ true を返す（再送された通知では false）
+async function appendPurchaseRow(session: Stripe.Checkout.Session): Promise<boolean> {
   const credentialsJson = process.env.GOOGLE_SHEETS_CREDENTIALS_JSON;
   const sheetId = process.env.GOOGLE_SHEET_ID;
   const sheetName = process.env.GOOGLE_PURCHASE_SHEET_NAME || '購入履歴';
@@ -33,7 +35,7 @@ async function appendPurchaseRow(session: Stripe.Checkout.Session) {
     range: `'${sheetName}'!A:B`,
   });
   const rows = existing.data.values ?? [];
-  if (rows.some((row) => row[1] === session.id)) return;
+  if (rows.some((row) => row[1] === session.id)) return false;
 
   const values: string[][] = [];
   if (rows.length === 0) values.push([...PURCHASE_HEADER]);
@@ -46,6 +48,7 @@ async function appendPurchaseRow(session: Stripe.Checkout.Session) {
     insertDataOption: 'INSERT_ROWS',
     requestBody: { values },
   });
+  return true;
 }
 
 export async function POST(req: Request) {
@@ -75,7 +78,10 @@ export async function POST(req: Request) {
     if (event.type === 'checkout.session.completed') {
       const session = event.data.object as Stripe.Checkout.Session;
 
-      await appendPurchaseRow(session);
+      // 通知の失敗で決済の記録を失敗扱いにしない（notifyReceptionは例外を投げない）
+      if (await appendPurchaseRow(session)) {
+        await notifyReception('purchase');
+      }
     }
 
     return NextResponse.json({ received: true });

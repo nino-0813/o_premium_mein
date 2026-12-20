@@ -1,4 +1,4 @@
-type ReceptionKind = 'sample' | 'contact';
+type ReceptionKind = 'sample' | 'contact' | 'purchase';
 
 // The sheet append has already succeeded. A mail failure must not prompt a duplicate submission.
 export async function notifyReception(kind: ReceptionKind): Promise<void> {
