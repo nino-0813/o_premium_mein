@@ -27,6 +27,9 @@ export async function POST(request: Request) {
       cancel_url: `${origin}/purchase?status=cancel`,
       customer_creation: 'if_required',
       billing_address_collection: 'required',
+      // 発送と連絡に使うので、電話番号と配送先も入力してもらう
+      phone_number_collection: { enabled: true },
+      shipping_address_collection: { allowed_countries: ['JP'] },
       line_items: [
         {
           price_data: {

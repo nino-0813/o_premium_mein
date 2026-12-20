@@ -2,26 +2,11 @@ import { NextResponse } from 'next/server';
 import Stripe from 'stripe';
 import { google } from 'googleapis';
 import { getStripeServer } from '@/src/lib/stripe';
+import { PURCHASE_HEADER, PURCHASE_LAST_COLUMN, buildPurchaseRow } from '@/src/lib/purchase-row';
 
 export const runtime = 'nodejs';
 
-function toJstTimestamp(date: Date) {
-  // Vercel/Node runs in UTC; log as JST for sheets readability
-  const jst = new Date(date.getTime() + 9 * 60 * 60 * 1000);
-  return `${jst.getFullYear()}/${String(jst.getMonth() + 1).padStart(2, '0')}/${String(jst.getDate()).padStart(2, '0')} ${String(jst.getHours()).padStart(2, '0')}:${String(jst.getMinutes()).padStart(2, '0')}:${String(jst.getSeconds()).padStart(2, '0')}`;
-}
-
-async function appendPurchaseRow(payload: {
-  purchasedAt: string;
-  sessionId: string;
-  paymentStatus: string;
-  amountTotal: number | null;
-  currency: string | null;
-  sets: string;
-  pieces: string;
-  customerEmail: string;
-  customerName: string;
-}) {
+async function appendPurchaseRow(session: Stripe.Checkout.Session) {
   const credentialsJson = process.env.GOOGLE_SHEETS_CREDENTIALS_JSON;
   const sheetId = process.env.GOOGLE_SHEET_ID;
   const sheetName = process.env.GOOGLE_PURCHASE_SHEET_NAME || '購入履歴';
@@ -40,24 +25,26 @@ async function appendPurchaseRow(payload: {
   });
 
   const sheets = google.sheets({ version: 'v4', auth });
-  const row = [
-    payload.purchasedAt,
-    payload.sessionId,
-    payload.paymentStatus,
-    payload.amountTotal ?? '',
-    payload.currency ?? '',
-    payload.sets,
-    payload.pieces,
-    payload.customerEmail,
-    payload.customerName,
-  ];
+  const range = `'${sheetName}'!A:${PURCHASE_LAST_COLUMN}`;
+
+  // Stripeは同じ通知を再送することがあるので、決済IDが既にあれば書かない
+  const existing = await sheets.spreadsheets.values.get({
+    spreadsheetId: sheetId,
+    range: `'${sheetName}'!A:B`,
+  });
+  const rows = existing.data.values ?? [];
+  if (rows.some((row) => row[1] === session.id)) return;
+
+  const values: string[][] = [];
+  if (rows.length === 0) values.push([...PURCHASE_HEADER]);
+  values.push(buildPurchaseRow(session));
 
   await sheets.spreadsheets.values.append({
     spreadsheetId: sheetId,
-    range: `'${sheetName}'!A:I`,
+    range,
     valueInputOption: 'USER_ENTERED',
     insertDataOption: 'INSERT_ROWS',
-    requestBody: { values: [row] },
+    requestBody: { values },
   });
 }
 
@@ -88,19 +75,7 @@ export async function POST(req: Request) {
     if (event.type === 'checkout.session.completed') {
       const session = event.data.object as Stripe.Checkout.Session;
 
-      await appendPurchaseRow({
-        purchasedAt: toJstTimestamp(new Date()),
-        sessionId: session.id,
-        paymentStatus: session.payment_status ?? '',
-        amountTotal: session.amount_total ?? null,
-        currency: session.currency ?? null,
-        sets: String(session.metadata?.sets ?? ''),
-        pieces: String(session.metadata?.pieces ?? ''),
-        customerEmail: String(
-          session.customer_details?.email ?? session.customer_email ?? ''
-        ),
-        customerName: String(session.customer_details?.name ?? ''),
-      });
+      await appendPurchaseRow(session);
     }
 
     return NextResponse.json({ received: true });
