@@ -22,12 +22,16 @@ const shipporiMincho = Shippori_Mincho({
 
 export const metadata: Metadata = {
   metadataBase,
-  title: '歯科専用フェイスタオル | Premium Dental Towel',
+  title: '歯科用 穴あきタオル（ドレープタオル） | O PREMIUM',
   description:
-    '現場の歯科衛生士が考えた、超甘撚り糸で織りあげた歯科専用プレミアムタオル。O PREMIUM（オー・プレミアム）',
+    '現場の歯科衛生士が考えた、超甘撚り糸で織りあげた歯科用穴あきタオル（ドレープタオル）。O PREMIUM（オー・プレミアム）',
   openGraph: {
-    title: '歯科専用フェイスタオル | O PREMIUM',
+    type: 'website',
+    siteName: 'O PREMIUM（オー・プレミアム）',
+    locale: 'ja_JP',
+    title: '歯科用 穴あきタオル（ドレープタオル） | O PREMIUM',
   },
+  twitter: { card: 'summary_large_image' },
   verification: {
     google: 'fDRaibgQ2klb6HO0ojrsHeY8vnxA7_-zxUzQzH66nsA',
   },

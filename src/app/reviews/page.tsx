@@ -107,18 +107,6 @@ export default function Reviews() {
         </div>
       </section>
 
-      <section className="py-14 sm:py-20 bg-gray-50 border-t border-gray-100">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h2 className="text-sm font-medium text-gray-500 tracking-widest mb-10">全国の歯科医院様にご導入いただいております</h2>
-          <div className="flex flex-wrap justify-center gap-8 md:gap-16 opacity-50 grayscale">
-            {[1, 2, 3, 4, 5].map((num) => (
-              <div key={num} className="font-serif text-xl font-bold text-gray-400">
-                CLINIC LOGO {num}
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
     </div>
   );
 }

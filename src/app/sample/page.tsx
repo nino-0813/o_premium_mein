@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { motion } from 'motion/react';
-import { Package, Send } from 'lucide-react';
+import { Send } from 'lucide-react';
 import { useState, FormEvent, useEffect, useCallback } from 'react';
 
 type SubmitStatus = 'idle' | 'sending' | 'success' | 'error';
@@ -117,17 +117,6 @@ export default function SampleRequest() {
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-6">
-              <div className="space-y-4">
-                <label className="block text-sm font-medium text-gray-700">ご希望の内容 <span className="text-red-500 ml-1">*</span></label>
-                <div className="grid grid-cols-1 gap-4">
-                  <label className={`flex items-center justify-center p-4 border rounded-lg cursor-pointer transition-colors ${formData.requestType === 'sample' ? 'border-brand-green bg-brand-green-light/20' : 'border-gray-200 hover:bg-gray-50'}`}>
-                    <input type="radio" name="requestType" value="sample" className="sr-only" checked={formData.requestType === 'sample'} onChange={(e) => setFormData({ ...formData, requestType: e.target.value as 'sample' })} />
-                    <Package className={`w-5 h-5 mr-2 ${formData.requestType === 'sample' ? 'text-brand-green' : 'text-gray-400'}`} />
-                    <span className={`text-sm font-medium ${formData.requestType === 'sample' ? 'text-brand-green' : 'text-gray-600'}`}>サンプルのみ</span>
-                  </label>
-                </div>
-              </div>
-
               <div>
                 <label htmlFor="clinicName" className="block text-sm font-medium text-gray-700 mb-1">医院名・法人名 <span className="text-red-500 ml-1">*</span></label>
                 <input

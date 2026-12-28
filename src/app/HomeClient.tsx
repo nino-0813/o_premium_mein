@@ -4,40 +4,49 @@ import Link from 'next/link';
 import { ChevronRight } from 'lucide-react';
 import { motion } from 'motion/react';
 import Image from 'next/image';
-import { useState, useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
-const HERO_VIDEO_SRC = '/videos/フェイスタオル動画制作依頼.mp4';
+const HERO_VIDEO_SRC = '/videos/hero.mp4';
+const HERO_POSTER_SRC = '/images/hero-poster.jpg';
 
 export default function HomeClient() {
   const [videoReady, setVideoReady] = useState(false);
+  const videoRef = useRef<HTMLVideoElement>(null);
 
+  // 画面の準備前に動画の読み込みが済んでいた場合も表示に切り替える
   useEffect(() => {
-    const id = setTimeout(() => setVideoReady(true), 400);
-    return () => clearTimeout(id);
+    if ((videoRef.current?.readyState ?? 0) >= 3) setVideoReady(true);
   }, []);
 
   return (
     <div className="bg-white">
       <section className="relative min-h-[55vh] h-[60vh] sm:min-h-[520px] sm:h-[70vh] md:h-[80vh] md:min-h-[600px] flex items-center justify-center overflow-hidden">
         <div className="absolute inset-0 z-0">
-          {videoReady ? (
-            <video
-              autoPlay
-              muted
-              loop
-              playsInline
-              preload="metadata"
-              className="absolute inset-0 w-full h-full object-cover origin-center"
-              style={{ transform: 'scale(1.15)' }}
-              aria-hidden
-            >
-              <source src={HERO_VIDEO_SRC} type="video/mp4" />
-            </video>
-          ) : (
-            <div className="absolute inset-0 bg-gray-100 flex items-center justify-center">
-              <span className="text-gray-400 text-sm tracking-widest">読み込み中</span>
-            </div>
-          )}
+          {/* 最初は静止画を表示し、動画は読み込みが済んだら重ねて再生する */}
+          <Image
+            src={HERO_POSTER_SRC}
+            alt=""
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover origin-center"
+            style={{ transform: 'scale(1.15)' }}
+          />
+          <video
+            ref={videoRef}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="auto"
+            poster={HERO_POSTER_SRC}
+            onCanPlay={() => setVideoReady(true)}
+            className={`absolute inset-0 w-full h-full object-cover origin-center transition-opacity duration-700 ${videoReady ? 'opacity-100' : 'opacity-0'}`}
+            style={{ transform: 'scale(1.15)' }}
+            aria-hidden
+          >
+            <source src={HERO_VIDEO_SRC} type="video/mp4" />
+          </video>
           <div className="absolute inset-0 bg-gradient-to-r from-white/90 via-white/70 to-transparent" />
         </div>
 
@@ -49,7 +58,7 @@ export default function HomeClient() {
             className="max-w-2xl min-w-0"
           >
             <h1 className="font-serif text-2xl sm:text-4xl md:text-5xl lg:text-6xl text-gray-900 leading-tight mb-4 sm:mb-6 break-words sm:break-keep">
-              歯科専門<br />
+              <span className="block text-base sm:text-xl md:text-2xl text-gray-700 mb-2 sm:mb-3">歯科用 穴あきタオル（ドレープタオル）</span>
               オー・プレミアム<br />
               <span className="text-brand-green">O PREMIUM</span>
             </h1>
