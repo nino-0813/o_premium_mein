@@ -15,7 +15,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: '/column/patient-satisfaction-towel', priority: 0.7 },
     { path: '/about', priority: 0.7 },
     { path: '/reviews', priority: 0.6 },
-    { path: '/sample', priority: 0.6 },
     { path: '/contact', priority: 0.5 },
     { path: '/privacy', priority: 0.3 },
   ] as const;

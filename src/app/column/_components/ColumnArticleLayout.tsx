@@ -62,14 +62,14 @@ export default function ColumnArticleLayout(props: {
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 mt-10 sm:mt-12">
           <div className="rounded-2xl bg-brand-green-light/30 border border-brand-green/20 p-6 sm:p-8">
             <p className="text-gray-700 leading-relaxed">
-              なかでも O PREMIUM は、現場の歯科衛生士が「もっと治療しやすく、患者様も快適に」という課題から開発した歯科専用タオルです。超甘撚り糸の極上の肌触りと、治療のしやすさを両立した穴（O）サイズが特徴で、まずは無料サンプルでその違いを体感いただけます。
+              なかでも O PREMIUM は、現場の歯科衛生士が「もっと治療しやすく、患者様も快適に」という課題から開発した歯科専用タオルです。超甘撚り糸の極上の肌触りと、治療のしやすさを両立した穴（O）サイズが特徴で、まずは3枚のお試しセット（2,000円・送料込み）でその違いを体感いただけます。
             </p>
             <div className="mt-6 flex justify-center">
               <Link
-                href="/sample"
+                href="/purchase?plan=trial"
                 className="inline-flex items-center justify-center px-10 py-4 text-sm sm:text-base font-medium tracking-widest text-white bg-brand-green hover:bg-brand-green-dark transition-colors rounded-sm shadow-md"
               >
-                無料サンプルを請求する
+                お試しセットを見る
               </Link>
             </div>
           </div>

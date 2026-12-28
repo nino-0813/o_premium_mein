@@ -3,17 +3,39 @@
 import { motion } from 'motion/react';
 import { CheckCircle2, ChevronDown, CreditCard, ShoppingBag, Truck } from 'lucide-react';
 import Link from 'next/link';
-import { PURCHASE_FAQ } from './faq';
-import { useEffect, useState } from 'react';
-import { towelItem, trackEvent } from '@/src/lib/gtag';
-import { calcOrder, FREE_SHIPPING_THRESHOLD, PIECES_PER_SET, SHIPPING_FEE, TOWEL_UNIT_PRICE } from '@/src/lib/pricing';
-
-// 決済画面へ進む前に選んだセット数を控え、戻ってきたときの購入計測に使う
-const PENDING_KEY = 'opremium_pending_checkout';
 import Image from 'next/image';
+import { useSearchParams } from 'next/navigation';
+import { Suspense, useEffect, useState } from 'react';
+import { PURCHASE_FAQ } from './faq';
+import { towelItem, trackEvent, trialItem } from '@/src/lib/gtag';
+import {
+  calcOrder,
+  FREE_SHIPPING_THRESHOLD,
+  PIECES_PER_SET,
+  SHIPPING_FEE,
+  TOWEL_UNIT_PRICE,
+  TRIAL_PIECES,
+  TRIAL_PRICE,
+} from '@/src/lib/pricing';
+
+// 決済画面へ進む前に選んだ内容（"trial" またはセット数）を控え、戻ってきたときの購入計測に使う
+const PENDING_KEY = 'opremium_pending_checkout';
+
+type Plan = 'trial' | 'regular';
+
+// ?plan=trial で開いたらお試しセットを選んだ状態にする（ページ内のリンクで切り替わった場合も追従）
+function PlanFromQuery({ onPlan }: { onPlan: (plan: Plan) => void }) {
+  const plan = useSearchParams().get('plan');
+  useEffect(() => {
+    if (plan === 'trial' || plan === 'regular') onPlan(plan);
+  }, [plan, onPlan]);
+  return null;
+}
 
 export default function Purchase() {
+  const [plan, setPlan] = useState<Plan>('regular');
   const [quantity, setQuantity] = useState(1);
+  const isTrial = plan === 'trial';
   const unitPriceTaxIncluded = TOWEL_UNIT_PRICE;
   const order = calcOrder(quantity);
   const setPrice = TOWEL_UNIT_PRICE * PIECES_PER_SET;
@@ -33,6 +55,16 @@ export default function Purchase() {
     const pending = window.sessionStorage.getItem(PENDING_KEY);
     if (!pending) return;
     window.sessionStorage.removeItem(PENDING_KEY);
+    if (pending === 'trial') {
+      trackEvent('purchase', {
+        transaction_id: params.get('session_id') || undefined,
+        currency: 'JPY',
+        value: TRIAL_PRICE,
+        shipping: 0,
+        items: [trialItem()],
+      });
+      return;
+    }
     const sets = Number(pending);
     if (!Number.isFinite(sets) || sets <= 0) return;
     const bought = calcOrder(sets);
@@ -48,16 +80,17 @@ export default function Purchase() {
   async function handleCheckout() {
     setErrorMessage(null);
     setIsLoading(true);
-    trackEvent('begin_checkout', {
-      currency: 'JPY',
-      value: order.subtotal,
-      items: [towelItem(quantity)],
-    });
+    trackEvent(
+      'begin_checkout',
+      isTrial
+        ? { currency: 'JPY', value: TRIAL_PRICE, items: [trialItem()] }
+        : { currency: 'JPY', value: order.subtotal, items: [towelItem(quantity)] },
+    );
     try {
       const res = await fetch('/api/checkout', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ quantity }),
+        body: JSON.stringify(isTrial ? { plan: 'trial' } : { plan: 'regular', quantity }),
       });
 
       const data = (await res.json()) as { url?: string; error?: string };
@@ -65,7 +98,7 @@ export default function Purchase() {
         throw new Error(data.error || '決済セッションの作成に失敗しました。');
       }
 
-      window.sessionStorage.setItem(PENDING_KEY, String(quantity));
+      window.sessionStorage.setItem(PENDING_KEY, isTrial ? 'trial' : String(quantity));
       window.location.assign(data.url);
     } catch (e) {
       setErrorMessage(e instanceof Error ? e.message : 'エラーが発生しました。');
@@ -76,6 +109,9 @@ export default function Purchase() {
 
   return (
     <div className="bg-white min-h-screen">
+      <Suspense fallback={null}>
+        <PlanFromQuery onPlan={setPlan} />
+      </Suspense>
       <section className="relative py-24 sm:py-32 bg-brand-green-light/20">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <motion.h1
@@ -129,10 +165,72 @@ export default function Purchase() {
                   ¥{unitPriceTaxIncluded.toLocaleString()}{' '}
                   <span className="text-xs text-gray-500 font-sans">/ 枚 (税込)</span>
                 </div>
+                <p className="mt-2 text-xs text-gray-500">お試しセット（{TRIAL_PIECES}枚）¥{TRIAL_PRICE.toLocaleString()}（税込・送料込み）</p>
               </div>
 
               <div className="md:col-span-3 p-6 sm:p-8 md:p-12">
                 <form className="space-y-8" onSubmit={(e) => e.preventDefault()}>
+                  <fieldset>
+                    <legend className="block text-sm font-medium text-gray-700 mb-4">ご購入方法</legend>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      {([
+                        {
+                          value: 'trial' as const,
+                          title: `お試しセット（${TRIAL_PIECES}枚）`,
+                          price: `¥${TRIAL_PRICE.toLocaleString()}`,
+                          note: '税込・送料込み／初めての方に',
+                        },
+                        {
+                          value: 'regular' as const,
+                          title: '通常購入（10枚単位）',
+                          price: `¥${(TOWEL_UNIT_PRICE * PIECES_PER_SET).toLocaleString()}〜`,
+                          note: `1枚¥${TOWEL_UNIT_PRICE.toLocaleString()}（税込）`,
+                        },
+                      ]).map((option) => (
+                        <label
+                          key={option.value}
+                          className={`block cursor-pointer rounded-lg border p-4 transition-colors ${
+                            plan === option.value
+                              ? 'border-brand-green bg-brand-green-light/20 ring-1 ring-brand-green'
+                              : 'border-gray-200 hover:bg-gray-50'
+                          }`}
+                        >
+                          <input
+                            type="radio"
+                            name="plan"
+                            value={option.value}
+                            checked={plan === option.value}
+                            onChange={() => setPlan(option.value)}
+                            className="sr-only"
+                          />
+                          <span className="block text-sm font-medium text-gray-900">{option.title}</span>
+                          <span className="block mt-1 text-xl font-serif text-brand-green">{option.price}</span>
+                          <span className="block mt-1 text-xs text-gray-500">{option.note}</span>
+                        </label>
+                      ))}
+                    </div>
+                  </fieldset>
+
+                  {isTrial ? (
+                    <div className="bg-brand-green-light/30 rounded-lg p-6 space-y-3">
+                      <div className="flex justify-between text-sm text-gray-700">
+                        <span>お試しセット（{TRIAL_PIECES}枚）</span>
+                        <span>¥{TRIAL_PRICE.toLocaleString()}</span>
+                      </div>
+                      <div className="flex justify-between text-sm text-gray-700">
+                        <span>送料</span>
+                        <span>込み</span>
+                      </div>
+                      <div className="flex justify-between items-end gap-4 pt-3 border-t border-brand-green/20">
+                        <span className="text-base font-medium text-gray-900">合計金額（税込）</span>
+                        <span className="text-3xl font-serif text-brand-green shrink-0">¥{TRIAL_PRICE.toLocaleString()}</span>
+                      </div>
+                      <p className="text-xs text-gray-600">
+                        実際の肌触りや吸水性、穴の大きさをお確かめいただくためのセットです。1回のご注文につき1セットとなります。
+                      </p>
+                    </div>
+                  ) : (
+                    <>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-4">
                       数量 <span className="text-xs text-gray-500 font-normal ml-2">※10枚単位でのご注文となります</span>
@@ -171,6 +269,8 @@ export default function Purchase() {
                         : `送料は全国一律¥${SHIPPING_FEE.toLocaleString()}です。あと${setsToFreeShipping * PIECES_PER_SET}枚（¥${FREE_SHIPPING_THRESHOLD.toLocaleString()}以上）で送料無料になります。`}
                     </p>
                   </div>
+                    </>
+                  )}
 
                   {errorMessage && (
                     <div className="bg-red-50 text-red-700 text-sm rounded-md px-4 py-3">

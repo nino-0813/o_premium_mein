@@ -9,3 +9,8 @@ export function calcOrder(sets: number) {
   const shipping = subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : SHIPPING_FEE;
   return { subtotal, shipping, total: subtotal + shipping };
 }
+
+// お試しセット：3枚・税込2,000円・送料込み（1回の注文で1セット）
+export const TRIAL_PRICE = 2000;
+export const TRIAL_PIECES = 3;
+export const TRIAL_PATH = '/purchase?plan=trial';

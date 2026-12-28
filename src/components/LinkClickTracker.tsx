@@ -3,10 +3,9 @@
 import { useEffect } from 'react';
 import { trackEvent } from '@/src/lib/gtag';
 
-// サンプル請求・購入・問い合わせへのリンクと、メール・電話のリンクのクリックを記録する。
+// お試しセット・購入・問い合わせへのリンクと、メール・電話のリンクのクリックを記録する。
 // ボタンごとにonClickを書かず、ページ全体のクリックをまとめて拾う。
 const PATH_EVENTS: Record<string, string> = {
-  '/sample': 'click_sample_request',
   '/purchase': 'click_purchase',
   '/contact': 'click_contact',
 };
@@ -32,7 +31,10 @@ export default function LinkClickTracker() {
         return;
       }
       if (url.origin !== window.location.origin) return;
-      const name = PATH_EVENTS[url.pathname];
+      const name =
+        url.pathname === '/purchase' && url.searchParams.get('plan') === 'trial'
+          ? 'click_trial_set'
+          : PATH_EVENTS[url.pathname];
       if (name) trackEvent(name, params);
     }
     document.addEventListener('click', onClick, { capture: true });

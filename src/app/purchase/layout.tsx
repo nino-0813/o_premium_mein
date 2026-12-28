@@ -4,7 +4,7 @@ import { PURCHASE_FAQ } from './faq';
 export const metadata = pageMetadata(
   '/purchase',
   'ご購入 | 歯科用 穴あきタオル O PREMIUM',
-  '歯科用穴あきタオル（ドレープタオル）O PREMIUMのご購入ページ。1枚1,100円（税込）、10枚単位でご注文いただけます。クレジットカード決済に対応しています。',
+  '歯科用穴あきタオル（ドレープタオル）O PREMIUMのご購入ページ。1枚1,100円（税込）、10枚単位でご注文いただけます。初めての方には3枚のお試しセット（2,000円・送料込み）もご用意しています。',
 );
 
 const faqJsonLd = {

@@ -1,4 +1,4 @@
-import { FREE_SHIPPING_THRESHOLD, PIECES_PER_SET, SHIPPING_FEE, TOWEL_UNIT_PRICE } from '@/src/lib/pricing';
+import { FREE_SHIPPING_THRESHOLD, PIECES_PER_SET, SHIPPING_FEE, TOWEL_UNIT_PRICE, TRIAL_PIECES, TRIAL_PRICE } from '@/src/lib/pricing';
 
 // 購入ページの「よくある質問」。画面表示とGoogle向けの構造化データの両方で使う。
 // 内容は特定商取引法に基づく表記・製品情報と一致させること。
@@ -13,11 +13,11 @@ const yen = (n: number) => `${n.toLocaleString('ja-JP')}円`;
 export const PURCHASE_FAQ: PurchaseFaq[] = [
   {
     q: '送料はいくらですか？',
-    a: `全国一律${yen(SHIPPING_FEE)}（税込）です。商品代金の合計が${yen(FREE_SHIPPING_THRESHOLD)}（税込）以上のご注文は送料無料です（${PIECES_PER_SET * 3}枚以上のご注文が対象です）。`,
+    a: `全国一律${yen(SHIPPING_FEE)}（税込）です。商品代金の合計が${yen(FREE_SHIPPING_THRESHOLD)}（税込）以上のご注文は送料無料です（${PIECES_PER_SET * 3}枚以上のご注文が対象です）。お試しセットは送料込みの価格です。`,
   },
   {
     q: '何枚から注文できますか？',
-    a: `${PIECES_PER_SET}枚単位でご注文いただけます。価格は1枚${yen(TOWEL_UNIT_PRICE)}（税込）、${PIECES_PER_SET}枚で${yen(TOWEL_UNIT_PRICE * PIECES_PER_SET)}（税込）です。`,
+    a: `通常購入は${PIECES_PER_SET}枚単位で、1枚${yen(TOWEL_UNIT_PRICE)}（税込）、${PIECES_PER_SET}枚で${yen(TOWEL_UNIT_PRICE * PIECES_PER_SET)}（税込）です。初めての方には${TRIAL_PIECES}枚のお試しセット（${yen(TRIAL_PRICE)}・税込・送料込み）もご用意しています。`,
   },
   {
     q: '支払い方法は何がありますか？',
@@ -29,8 +29,7 @@ export const PURCHASE_FAQ: PurchaseFaq[] = [
   },
   {
     q: '購入前に実物を確かめられますか？',
-    a: '歯科医院様限定で、無料サンプルをお送りしています。肌触りや吸水性、穴の大きさを実際にお確かめください。',
-    link: { href: '/sample', label: '無料サンプルを請求する' },
+    a: `${TRIAL_PIECES}枚のお試しセットを${yen(TRIAL_PRICE)}（税込・送料込み）でご用意しています。このページ上部の「ご購入方法」で「お試しセット」をお選びください。1回のご注文につき1セットです。`,
   },
   {
     q: 'サイズと素材を教えてください。',

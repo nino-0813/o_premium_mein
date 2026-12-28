@@ -20,7 +20,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     { name: 'ご購入', path: '/purchase' },
     { name: '導入事例・口コミ', path: '/reviews' },
     { name: 'コラム', path: '/column' },
-    { name: 'サンプル請求', path: '/sample' },
+    { name: 'お試しセット', path: '/purchase?plan=trial' },
     { name: 'お問い合わせ', path: '/contact' },
   ];
 

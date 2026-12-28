@@ -67,10 +67,10 @@ export default function HomeClient() {
             </p>
             <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
               <Link
-                href="/sample"
+                href="/purchase?plan=trial"
                 className="w-full sm:w-auto inline-flex items-center justify-center px-6 sm:px-8 py-3.5 sm:py-4 text-sm font-medium tracking-widest text-white bg-brand-green hover:bg-brand-green-dark transition-colors rounded-sm"
               >
-                無料サンプルを請求する
+                お試しセット（3枚 2,000円）
                 <ChevronRight className="ml-2 w-4 h-4 shrink-0" />
               </Link>
               <Link
@@ -169,13 +169,13 @@ export default function HomeClient() {
           <h2 className="font-serif text-xl sm:text-2xl md:text-3xl text-white mb-4 sm:mb-6 break-words sm:break-keep">まずは、その手でお確かめください。</h2>
           <p className="text-brand-green-light text-sm sm:text-base mb-8 sm:mb-10 leading-relaxed">
             実際の質感や吸水性をご確認いただけるよう、<br className="hidden sm:block" />
-            歯科医院様限定で無料サンプルセットをお送りしております。
+            3枚のお試しセットを2,000円（税込・送料込み）でご用意しています。
           </p>
           <Link
-            href="/sample"
+            href="/purchase?plan=trial"
             className="w-full sm:w-auto inline-flex items-center justify-center px-8 sm:px-10 py-3.5 sm:py-4 text-sm sm:text-base font-medium tracking-widest text-brand-green bg-white hover:bg-gray-50 transition-colors rounded-sm shadow-lg"
           >
-            無料サンプルを請求する
+            お試しセットを申し込む
           </Link>
         </div>
       </section>

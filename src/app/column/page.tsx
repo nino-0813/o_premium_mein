@@ -95,10 +95,10 @@ export default function ColumnIndexPage() {
           <div className="mt-10 sm:mt-12 rounded-2xl bg-brand-green-light/30 border border-brand-green/20 p-6 sm:p-8 text-center">
             <p className="text-gray-700 mb-4">まずは実物で確かめたい方へ</p>
             <Link
-              href="/sample"
+              href="/purchase?plan=trial"
               className="inline-flex items-center justify-center px-8 py-4 text-sm font-medium tracking-widest text-white bg-brand-green hover:bg-brand-green-dark transition-colors rounded-sm shadow-md"
             >
-              無料サンプルを請求する
+              お試しセット（3枚 2,000円）を見る
             </Link>
           </div>
         </div>

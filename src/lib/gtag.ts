@@ -1,4 +1,4 @@
-import { PIECES_PER_SET, TOWEL_UNIT_PRICE } from '@/src/lib/pricing';
+import { PIECES_PER_SET, TOWEL_UNIT_PRICE, TRIAL_PIECES, TRIAL_PRICE } from '@/src/lib/pricing';
 
 // GA4へのイベント送信。gtagの読み込み前やサーバー側では何もしない。
 declare global {
@@ -20,5 +20,15 @@ export function towelItem(sets: number) {
     item_name: 'O PREMIUM（オー・プレミアム）',
     price: TOWEL_UNIT_PRICE,
     quantity: sets * PIECES_PER_SET,
+  };
+}
+
+// お試しセット（3枚・送料込み）
+export function trialItem() {
+  return {
+    item_id: 'opremium-trial-3',
+    item_name: `O PREMIUM お試しセット（${TRIAL_PIECES}枚）`,
+    price: TRIAL_PRICE,
+    quantity: 1,
   };
 }

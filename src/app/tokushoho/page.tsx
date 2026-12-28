@@ -45,6 +45,10 @@ const rows: { label: string; body: ReactNode }[] = [
         ¥1,100（税込）/ 1枚
         <br />
         <span className="text-sm">※10枚単位でのご注文となります</span>
+        <br />
+        お試しセット（3枚）¥2,000（税込・送料込み）
+        <br />
+        <span className="text-sm">※お試しセットは1回のご注文につき1セットです</span>
       </>
     ),
   },
@@ -62,7 +66,7 @@ const rows: { label: string; body: ReactNode }[] = [
   },
   {
     label: '送料',
-    body: '全国一律 ¥800（税込）。商品代金の合計が¥30,000（税込）以上のご注文は送料無料',
+    body: '全国一律 ¥800（税込）。商品代金の合計が¥30,000（税込）以上のご注文は送料無料。お試しセットは送料込みの価格です',
   },
   {
     label: '返品・交換・キャンセルについて',

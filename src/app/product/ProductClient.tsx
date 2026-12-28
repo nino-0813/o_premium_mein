@@ -127,10 +127,10 @@ export default function ProductClient() {
                   購入ページへ
                 </Link>
                 <Link
-                  href="/sample"
+                  href="/purchase?plan=trial"
                   className="flex-1 flex items-center justify-center px-8 py-4 text-sm font-medium tracking-widest text-brand-green bg-white border border-brand-green hover:bg-brand-green-light transition-colors rounded-sm"
                 >
-                  無料サンプル請求
+                  お試しセット（3枚 2,000円）
                 </Link>
               </div>
             </motion.div>

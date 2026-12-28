@@ -6,7 +6,7 @@ import { pageMetadata } from '@/src/lib/page-metadata';
 export const metadata: Metadata = pageMetadata(
   '/',
   '歯科用 穴あきタオル（ドレープタオル）なら | O PREMIUM（オー・プレミアム）',
-  '歯科用の穴あきタオル（ドレープタオル）を、超甘撚り糸のふわふわ感と吸水性で。治療中の水はね対策や患者様の不快感軽減に。無料サンプル請求受付中。',
+  '歯科用の穴あきタオル（ドレープタオル）を、超甘撚り糸のふわふわ感と吸水性で。治療中の水はね対策や患者様の不快感軽減に。3枚のお試しセット（2,000円・送料込み）もご用意しています。',
 );
 
 export default function Home() {
