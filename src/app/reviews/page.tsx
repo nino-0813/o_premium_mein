@@ -1,26 +1,44 @@
 'use client';
 
 import { motion } from 'motion/react';
-import { ExternalLink, Quote } from 'lucide-react';
+import { ExternalLink, Quote, Stethoscope } from 'lucide-react';
 import Image from 'next/image';
 
 export default function Reviews() {
   const clinicLogo = '/images/ueda-clinic-logo.webp';
   const clinicUrl = 'https://udc-kens.net/';
-  const reviews = [
+  const reviews: {
+    clinic: string;
+    role: string;
+    name: string;
+    image?: string; // ロゴの掲載許可がない医院は省略（アイコンを表示）
+    url: string;
+    quote: string;
+    text: string;
+  }[] = [
     {
       clinic: '医療法人UDC うえだ歯科クリニック',
       role: '理事長',
       name: '植田憲太郎先生',
       image: clinicLogo,
+      url: clinicUrl,
       quote: '患者様からの反応も良く、導入してよかったと感じています',
       text: '患者様からの反応も良く、導入してよかったと感じています。吸水性が高く、水はねや飛沫をしっかり防げるため、治療中の快適さが向上しました。こうした細かな配慮が、医院の印象や信頼につながっていると実感しています。',
+    },
+    {
+      clinic: '三宮はともとデンタルクリニック',
+      role: '',
+      name: 'ご担当者様',
+      url: 'https://hatomoto-dc.com/',
+      quote: 'はじめて触れた際にはその優しい触り心地に驚きました',
+      text: 'タオルの肌触りが本当に良く、はじめて触れた際にはその優しい触り心地に驚きました。目元だけにタオルをかける場合、施術中にずれてしまうことがありますが、こちらのタオルは口元がO字に開いた形状で広範囲をしっかりカバーできるため、施術中もずれにくく快適に使用できます。吸水性にも優れており、日々の診療でも使いやすさを実感しています。患者さまのお顔に直接触れるものだからこそ、品質の高さを実感しております。また、対応も迅速かつ丁寧で、いつも信頼してお願いできる会社様です。今後ともよろしくお願いいたします。',
     },
     {
       clinic: '医療法人UDC うえだ歯科クリニック',
       role: '歯科衛生士',
       name: 'Uさん',
       image: clinicLogo,
+      url: clinicUrl,
       quote: '目元にかけた際のフィット感が良く、ズレにくく使いやすい',
       text: '実際に使用してみて、患者さんの目元にかけた際のフィット感が良く、ズレにくく使いやすいと感じました。また、肌触りも柔らかく、見た目にも清潔感があるため、患者さんにも安心してお使いいただける良いタオルだと思います。',
     },
@@ -29,6 +47,7 @@ export default function Reviews() {
       role: '歯科衛生士',
       name: 'Tさん',
       image: clinicLogo,
+      url: clinicUrl,
       quote: '何度洗ってもモケモケにならず、ふわふわで気持ち良い',
       text: '何度洗ってもモケモケにならず、ふわふわで気持ち良いです(^^) 穴の大きさも丁度よく施術の邪魔にならず、快適です★☺ 患者様の目元に安心して使用させてもらっています♫',
     },
@@ -70,22 +89,28 @@ export default function Reviews() {
 
                 <div className="flex items-center gap-4 mb-6">
                   <div className="relative w-16 h-16 rounded-full overflow-hidden border-2 border-brand-green-light shrink-0 bg-white">
-                    <Image
-                      src={review.image}
-                      alt={review.name}
-                      fill
-                      className="object-contain p-2"
-                      sizes="64px"
-                    />
+                    {review.image ? (
+                      <Image
+                        src={review.image}
+                        alt={review.clinic}
+                        fill
+                        className="object-contain p-2"
+                        sizes="64px"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center bg-brand-green-light/20">
+                        <Stethoscope className="w-7 h-7 text-brand-green" aria-hidden />
+                      </div>
+                    )}
                   </div>
                   <div>
                     <p className="text-xs text-brand-green font-medium mb-1">{review.clinic}</p>
-                    <p className="text-sm font-medium text-gray-900">{review.role} {review.name}</p>
+                    <p className="text-sm font-medium text-gray-900">{[review.role, review.name].filter(Boolean).join(' ')}</p>
                   </div>
                 </div>
 
                 <a
-                  href={clinicUrl}
+                  href={review.url}
                   target="_blank"
                   rel="noreferrer"
                   className="inline-flex items-center gap-2 text-sm text-brand-green hover:text-brand-green-dark transition-colors tracking-widest mb-4"
