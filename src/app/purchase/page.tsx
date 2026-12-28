@@ -1,7 +1,9 @@
 'use client';
 
 import { motion } from 'motion/react';
-import { CheckCircle2, ShoppingBag } from 'lucide-react';
+import { CheckCircle2, ChevronDown, CreditCard, ShoppingBag, Truck } from 'lucide-react';
+import Link from 'next/link';
+import { PURCHASE_FAQ } from './faq';
 import { useEffect, useState } from 'react';
 import { towelItem, trackEvent } from '@/src/lib/gtag';
 import { calcOrder, FREE_SHIPPING_THRESHOLD, PIECES_PER_SET, SHIPPING_FEE, TOWEL_UNIT_PRICE } from '@/src/lib/pricing';
@@ -185,8 +187,44 @@ export default function Purchase() {
                     <ShoppingBag className="w-5 h-5 mr-2" />
                     {isLoading ? '決済画面へ移動中…' : '購入手続きへ進む'}
                   </button>
+
+                  <ul className="space-y-2 text-xs text-gray-600">
+                    <li className="flex items-start gap-2">
+                      <CreditCard className="w-4 h-4 text-brand-green shrink-0 mt-0.5" />
+                      お支払いはクレジットカード（Stripeの安全な決済画面）
+                    </li>
+                    <li className="flex items-start gap-2">
+                      <Truck className="w-4 h-4 text-brand-green shrink-0 mt-0.5" />
+                      ご注文確定後、3営業日以内に発送（日本国内のみ）
+                    </li>
+                  </ul>
                 </form>
               </div>
+            </div>
+          </div>
+
+          <div className="mt-16 sm:mt-20">
+            <h2 className="font-serif text-xl sm:text-2xl text-gray-900 text-center mb-8 tracking-widest">よくある質問</h2>
+            <div className="divide-y divide-gray-100 border-y border-gray-100">
+              {PURCHASE_FAQ.map((item) => (
+                <details key={item.q} className="group py-5">
+                  <summary className="flex items-center justify-between gap-4 cursor-pointer list-none text-sm sm:text-base font-medium text-gray-900">
+                    <span>
+                      <span className="text-brand-green font-serif mr-2">Q.</span>
+                      {item.q}
+                    </span>
+                    <ChevronDown className="w-5 h-5 text-gray-400 shrink-0 transition-transform group-open:rotate-180" />
+                  </summary>
+                  <div className="mt-3 pl-6 text-sm text-gray-600 leading-relaxed">
+                    <p>{item.a}</p>
+                    {item.link && (
+                      <Link href={item.link.href} className="inline-block mt-2 text-brand-green hover:text-brand-green-dark underline underline-offset-4">
+                        {item.link.label}
+                      </Link>
+                    )}
+                  </div>
+                </details>
+              ))}
             </div>
           </div>
         </div>

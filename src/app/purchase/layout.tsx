@@ -1,4 +1,5 @@
 import { pageMetadata } from '@/src/lib/page-metadata';
+import { PURCHASE_FAQ } from './faq';
 
 export const metadata = pageMetadata(
   '/purchase',
@@ -6,6 +7,21 @@ export const metadata = pageMetadata(
   '歯科用穴あきタオル（ドレープタオル）O PREMIUMのご購入ページ。1枚1,100円（税込）、10枚単位でご注文いただけます。クレジットカード決済に対応しています。',
 );
 
+const faqJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: PURCHASE_FAQ.map((item) => ({
+    '@type': 'Question',
+    name: item.q,
+    acceptedAnswer: { '@type': 'Answer', text: item.a },
+  })),
+};
+
 export default function Layout({ children }: { children: React.ReactNode }) {
-  return children;
+  return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
+      {children}
+    </>
+  );
 }
