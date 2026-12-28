@@ -1,8 +1,12 @@
 'use client';
 
 import { motion } from 'motion/react';
-import { ShoppingBag } from 'lucide-react';
-import { useState } from 'react';
+import { CheckCircle2, ShoppingBag } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { PIECES_PER_SET, TOWEL_UNIT_PRICE, towelItem, trackEvent } from '@/src/lib/gtag';
+
+// 決済画面へ進む前に選んだセット数を控え、戻ってきたときの購入計測に使う
+const PENDING_KEY = 'opremium_pending_checkout';
 import Image from 'next/image';
 
 export default function Purchase() {
@@ -10,10 +14,37 @@ export default function Purchase() {
   const unitPriceTaxIncluded = 1100;
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [returnStatus, setReturnStatus] = useState<'success' | 'cancel' | null>(null);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const status = params.get('status');
+    if (status !== 'success' && status !== 'cancel') return;
+    setReturnStatus(status);
+    if (status !== 'success') return;
+
+    // 再読み込みで二重に数えないよう、控えがあるときだけ一度送る
+    const pending = window.sessionStorage.getItem(PENDING_KEY);
+    if (!pending) return;
+    window.sessionStorage.removeItem(PENDING_KEY);
+    const sets = Number(pending);
+    if (!Number.isFinite(sets) || sets <= 0) return;
+    trackEvent('purchase', {
+      transaction_id: params.get('session_id') || undefined,
+      currency: 'JPY',
+      value: TOWEL_UNIT_PRICE * PIECES_PER_SET * sets,
+      items: [towelItem(sets)],
+    });
+  }, []);
 
   async function handleCheckout() {
     setErrorMessage(null);
     setIsLoading(true);
+    trackEvent('begin_checkout', {
+      currency: 'JPY',
+      value: TOWEL_UNIT_PRICE * PIECES_PER_SET * quantity,
+      items: [towelItem(quantity)],
+    });
     try {
       const res = await fetch('/api/checkout', {
         method: 'POST',
@@ -26,6 +57,7 @@ export default function Purchase() {
         throw new Error(data.error || '決済セッションの作成に失敗しました。');
       }
 
+      window.sessionStorage.setItem(PENDING_KEY, String(quantity));
       window.location.assign(data.url);
     } catch (e) {
       setErrorMessage(e instanceof Error ? e.message : 'エラーが発生しました。');
@@ -56,6 +88,21 @@ export default function Purchase() {
 
       <section className="py-16 sm:py-24">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+          {returnStatus === 'success' && (
+            <div className="mb-10 rounded-2xl border border-brand-green/30 bg-brand-green-light/20 p-6 sm:p-8 text-center">
+              <CheckCircle2 className="w-10 h-10 text-brand-green mx-auto mb-4" />
+              <p className="font-serif text-xl text-gray-900 mb-3">ご注文ありがとうございました</p>
+              <p className="text-sm text-gray-600 leading-relaxed">
+                決済が完了しました。ご注文確定後、3営業日以内に発送いたします。<br className="hidden sm:inline" />
+                ご不明な点はお問い合わせフォームからご連絡ください。
+              </p>
+            </div>
+          )}
+          {returnStatus === 'cancel' && (
+            <div className="mb-10 rounded-2xl border border-gray-200 bg-gray-50 p-6 text-center text-sm text-gray-600">
+              お手続きは完了していません。内容をご確認のうえ、もう一度お進みください。
+            </div>
+          )}
           <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
             <div className="grid grid-cols-1 md:grid-cols-5">
               <div className="md:col-span-2 bg-gray-50 p-6 sm:p-8 border-b md:border-b-0 md:border-r border-gray-100">

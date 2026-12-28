@@ -3,6 +3,7 @@
 import { motion } from 'motion/react';
 import { Mail, MapPin } from 'lucide-react';
 import { useState, FormEvent } from 'react';
+import { trackEvent } from '@/src/lib/gtag';
 
 export default function Contact() {
   const [formData, setFormData] = useState({
@@ -35,6 +36,7 @@ export default function Contact() {
         return;
       }
       setSubmitStatus('success');
+      trackEvent('contact_complete', { subject: formData.subject });
       setSubmitMessage('送信しました。ありがとうございます。');
       setFormData({ clinicName: '', name: '', email: '', phone: '', subject: '製品について', message: '' });
     } catch {

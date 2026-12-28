@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Script from 'next/script';
 import { Noto_Sans_JP, Shippori_Mincho } from 'next/font/google';
 import Layout from '@/src/components/Layout';
+import LinkClickTracker from '@/src/components/LinkClickTracker';
 import { getSiteUrl } from '@/src/lib/site';
 import './globals.css';
 
@@ -58,6 +59,7 @@ export default function RootLayout({
             gtag('config', '${GA_MEASUREMENT_ID}');
           `}
         </Script>
+        <LinkClickTracker />
         <Layout>{children}</Layout>
       </body>
     </html>

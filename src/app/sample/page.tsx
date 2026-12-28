@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { motion } from 'motion/react';
 import { Send } from 'lucide-react';
+import { trackEvent } from '@/src/lib/gtag';
 import { useState, FormEvent, useEffect, useCallback } from 'react';
 
 type SubmitStatus = 'idle' | 'sending' | 'success' | 'error';
@@ -69,6 +70,7 @@ export default function SampleRequest() {
         return;
       }
       setSubmitStatus('success');
+      trackEvent('sample_request_complete');
       setPostalCode('');
       setFormData({
         clinicName: '',
