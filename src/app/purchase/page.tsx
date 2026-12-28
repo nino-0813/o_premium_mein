@@ -3,7 +3,8 @@
 import { motion } from 'motion/react';
 import { CheckCircle2, ShoppingBag } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { PIECES_PER_SET, TOWEL_UNIT_PRICE, towelItem, trackEvent } from '@/src/lib/gtag';
+import { towelItem, trackEvent } from '@/src/lib/gtag';
+import { calcOrder, FREE_SHIPPING_THRESHOLD, PIECES_PER_SET, SHIPPING_FEE, TOWEL_UNIT_PRICE } from '@/src/lib/pricing';
 
 // 決済画面へ進む前に選んだセット数を控え、戻ってきたときの購入計測に使う
 const PENDING_KEY = 'opremium_pending_checkout';
@@ -11,7 +12,10 @@ import Image from 'next/image';
 
 export default function Purchase() {
   const [quantity, setQuantity] = useState(1);
-  const unitPriceTaxIncluded = 1100;
+  const unitPriceTaxIncluded = TOWEL_UNIT_PRICE;
+  const order = calcOrder(quantity);
+  const setPrice = TOWEL_UNIT_PRICE * PIECES_PER_SET;
+  const setsToFreeShipping = Math.ceil((FREE_SHIPPING_THRESHOLD - order.subtotal) / setPrice);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [returnStatus, setReturnStatus] = useState<'success' | 'cancel' | null>(null);
@@ -29,10 +33,12 @@ export default function Purchase() {
     window.sessionStorage.removeItem(PENDING_KEY);
     const sets = Number(pending);
     if (!Number.isFinite(sets) || sets <= 0) return;
+    const bought = calcOrder(sets);
     trackEvent('purchase', {
       transaction_id: params.get('session_id') || undefined,
       currency: 'JPY',
-      value: TOWEL_UNIT_PRICE * PIECES_PER_SET * sets,
+      value: bought.subtotal,
+      shipping: bought.shipping,
       items: [towelItem(sets)],
     });
   }, []);
@@ -42,7 +48,7 @@ export default function Purchase() {
     setIsLoading(true);
     trackEvent('begin_checkout', {
       currency: 'JPY',
-      value: TOWEL_UNIT_PRICE * PIECES_PER_SET * quantity,
+      value: order.subtotal,
       items: [towelItem(quantity)],
     });
     try {
@@ -142,16 +148,26 @@ export default function Purchase() {
                     </div>
                   </div>
 
-                  <div className="bg-brand-green-light/30 rounded-lg p-6">
-                    <div className="flex justify-between items-end gap-4">
-                      <span className="text-base font-medium text-gray-900">
-                        合計金額（税込）
-                        <span className="block text-sm font-normal text-gray-600 mt-1">{quantity * 10}枚</span>
-                      </span>
+                  <div className="bg-brand-green-light/30 rounded-lg p-6 space-y-3">
+                    <div className="flex justify-between text-sm text-gray-700">
+                      <span>商品代金（{quantity * PIECES_PER_SET}枚）</span>
+                      <span>¥{order.subtotal.toLocaleString()}</span>
+                    </div>
+                    <div className="flex justify-between text-sm text-gray-700">
+                      <span>送料（全国一律）</span>
+                      <span>{order.shipping === 0 ? '無料' : `¥${order.shipping.toLocaleString()}`}</span>
+                    </div>
+                    <div className="flex justify-between items-end gap-4 pt-3 border-t border-brand-green/20">
+                      <span className="text-base font-medium text-gray-900">合計金額（税込）</span>
                       <span className="text-3xl font-serif text-brand-green shrink-0">
-                        ¥{(unitPriceTaxIncluded * quantity * 10).toLocaleString()}
+                        ¥{order.total.toLocaleString()}
                       </span>
                     </div>
+                    <p className="text-xs text-gray-600">
+                      {order.shipping === 0
+                        ? `商品代金が¥${FREE_SHIPPING_THRESHOLD.toLocaleString()}以上のため、送料無料です。`
+                        : `送料は全国一律¥${SHIPPING_FEE.toLocaleString()}です。あと${setsToFreeShipping * PIECES_PER_SET}枚（¥${FREE_SHIPPING_THRESHOLD.toLocaleString()}以上）で送料無料になります。`}
+                    </p>
                   </div>
 
                   {errorMessage && (

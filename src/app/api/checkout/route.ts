@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getStripeServer } from '@/src/lib/stripe';
+import { calcOrder, FREE_SHIPPING_THRESHOLD, PIECES_PER_SET, TOWEL_UNIT_PRICE } from '@/src/lib/pricing';
 
 type CheckoutRequestBody = {
   quantity: number; // "10枚セット" のセット数
@@ -17,8 +18,10 @@ export async function POST(request: Request) {
     const origin = request.headers.get('origin') ?? 'http://localhost:3000';
 
     // 表示の合計金額に合わせて「税込み単価」で課金（¥1000 + 10% = ¥1100）
-    const unitAmountJpyTaxIncluded = 1100;
-    const piecesPerSet = 10;
+    const unitAmountJpyTaxIncluded = TOWEL_UNIT_PRICE;
+    const piecesPerSet = PIECES_PER_SET;
+    // 送料は全国一律800円、商品代が税込30,000円以上なら無料
+    const { shipping } = calcOrder(quantity);
 
     const stripe = getStripeServer();
     const session = await stripe.checkout.sessions.create({
@@ -30,6 +33,18 @@ export async function POST(request: Request) {
       // 発送と連絡に使うので、電話番号と配送先も入力してもらう
       phone_number_collection: { enabled: true },
       shipping_address_collection: { allowed_countries: ['JP'] },
+      shipping_options: [
+        {
+          shipping_rate_data: {
+            type: 'fixed_amount',
+            fixed_amount: { amount: shipping, currency: 'jpy' },
+            display_name:
+              shipping === 0
+                ? `送料無料（${FREE_SHIPPING_THRESHOLD.toLocaleString('ja-JP')}円以上のご注文）`
+                : '送料（全国一律）',
+          },
+        },
+      ],
       line_items: [
         {
           price_data: {

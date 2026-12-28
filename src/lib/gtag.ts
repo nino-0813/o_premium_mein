@@ -1,3 +1,5 @@
+import { PIECES_PER_SET, TOWEL_UNIT_PRICE } from '@/src/lib/pricing';
+
 // GA4へのイベント送信。gtagの読み込み前やサーバー側では何もしない。
 declare global {
   interface Window {
@@ -5,8 +7,6 @@ declare global {
   }
 }
 
-export const TOWEL_UNIT_PRICE = 1100;
-export const PIECES_PER_SET = 10;
 
 export function trackEvent(name: string, params: Record<string, unknown> = {}) {
   if (typeof window === 'undefined' || typeof window.gtag !== 'function') return;
